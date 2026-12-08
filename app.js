@@ -680,6 +680,47 @@
     }
   });
 
+  // QR Share Modal
+  const shareQrBtn = document.getElementById('share-qr-btn');
+  const qrModal = document.getElementById('qr-modal');
+  const qrCloseBtn = document.getElementById('qr-close-btn');
+  const qrCodeBox = document.getElementById('qr-code-box');
+  const qrUrlText = document.getElementById('qr-url-text');
+  const qrCopyBtn = document.getElementById('qr-copy-btn');
+
+  if (shareQrBtn && qrModal) {
+    shareQrBtn.addEventListener('click', () => {
+      const shareUrl = window.location.href.split('#')[0];
+      if (typeof window.renderQrSvg === 'function') {
+        qrCodeBox.innerHTML = window.renderQrSvg(shareUrl, 220);
+      }
+      qrUrlText.textContent = shareUrl;
+      qrCopyBtn.textContent = 'Copy Link';
+      qrModal.showModal();
+    });
+
+    qrCloseBtn.addEventListener('click', () => qrModal.close());
+
+    qrModal.addEventListener('click', (e) => {
+      if (e.target === qrModal) {
+        qrModal.close();
+      }
+    });
+
+    qrCopyBtn.addEventListener('click', async () => {
+      const shareUrl = window.location.href.split('#')[0];
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        qrCopyBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          qrCopyBtn.textContent = 'Copy Link';
+        }, 1800);
+      } catch (_) {
+        qrCopyBtn.textContent = 'Copy failed';
+      }
+    });
+  }
+
   // Initial render
   renderAll();
 })();

@@ -1013,3 +1013,115 @@ body {
     padding-right: 0.75rem;
   }
 }
+
+/* QR Share Modal */
+.qr-modal {
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: calc(100vw - 2rem);
+  width: 340px;
+  margin: auto;
+  overflow: visible;
+}
+
+.qr-modal::backdrop {
+  background: rgba(26, 46, 59, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.qr-modal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 48px rgba(26, 46, 59, 0.24);
+  padding: 1.15rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  border-top: 5px solid var(--pawn-teal);
+}
+
+.qr-modal-header {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.qr-modal-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.qr-modal-subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.qr-close-btn {
+  border: none;
+  background: var(--bg-sand);
+  color: var(--ink-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.qr-close-btn:hover {
+  background: var(--bg-sand-alt);
+  color: var(--ink);
+}
+
+.qr-code-box {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.65rem;
+  display: grid;
+  place-items: center;
+}
+
+.qr-code-box svg {
+  display: block;
+  width: 220px;
+  height: 220px;
+}
+
+.qr-url-text {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  word-break: break-all;
+  text-align: center;
+}
+
+.qr-copy-btn {
+  width: 100%;
+  border: 1px solid #9ED6CD;
+  background: #E8F5F3;
+  color: #1A5950;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.qr-copy-btn:hover {
+  background: #D4ECE8;
+}
