@@ -162,8 +162,6 @@
   }
 
   function renderScoreRow({ player, rowKey, label, hint, iconClass, svg, entry, removeIndex }) {
-    const stepVal = entry.step || 1;
-    const pct = (stepVal - 1) / 9;
     const removeBtn =
       removeIndex !== undefined
         ? `<button type="button" class="remove-street-btn" data-remove-street="${removeIndex}" data-player-id="${player.id}" title="Remove ${label}" aria-label="Remove ${label}">&times;</button>`
@@ -191,26 +189,13 @@
             />
           </div>
         </div>
-        <div class="delta-adder">
-          <button type="button" class="delta-btn delta-minus" data-delta-dir="-1" data-player-id="${player.id}" data-row-key="${rowKey}" aria-label="Subtract from ${label}">&minus;</button>
-          <div class="delta-slider-wrap" style="--pct: ${pct}">
-            <input
-              type="range"
-              min="1"
-              max="10"
-              step="1"
-              class="delta-range"
-              data-delta-range="${player.id}"
-              data-row-key="${rowKey}"
-              value="${stepVal}"
-              aria-label="Points per tap for ${escapeHtml(player.name)} ${label}"
-            />
-            <div class="delta-track" aria-hidden="true">
-              <div class="delta-fill"></div>
-              <span class="delta-thumb">${stepVal}</span>
-            </div>
-          </div>
-          <button type="button" class="delta-btn delta-plus" data-delta-dir="1" data-player-id="${player.id}" data-row-key="${rowKey}" aria-label="Add to ${label}">+</button>
+        <div class="stepper-chips">
+          <button type="button" class="chip-btn chip-minus" data-step="-1" data-player-id="${player.id}" data-row-key="${rowKey}">&minus;1</button>
+          <button type="button" class="chip-btn" data-step="1" data-player-id="${player.id}" data-row-key="${rowKey}">+1</button>
+          <button type="button" class="chip-btn" data-step="2" data-player-id="${player.id}" data-row-key="${rowKey}">+2</button>
+          <button type="button" class="chip-btn" data-step="3" data-player-id="${player.id}" data-row-key="${rowKey}">+3</button>
+          <button type="button" class="chip-btn" data-step="4" data-player-id="${player.id}" data-row-key="${rowKey}">+4</button>
+          <button type="button" class="chip-btn" data-step="5" data-player-id="${player.id}" data-row-key="${rowKey}">+5</button>
         </div>
       </div>
     `;
@@ -528,14 +513,13 @@
     container.appendChild(pop);
   }
 
-  function applyDelta(playerId, rowKey, dir) {
+  function applyStep(playerId, rowKey, step) {
     const player = state.players.find((p) => p.id === playerId);
     if (!player) return;
     const entry = getRowEntry(player, rowKey);
     if (!entry) return;
 
-    const amount = Number(entry.step) || 1;
-    const nextVal = (Number(entry.score) || 0) + amount * dir;
+    const nextVal = (Number(entry.score) || 0) + step;
     entry.score = nextVal;
 
     const scoreInput = playersGridEl.querySelector(
@@ -543,8 +527,8 @@
     );
     if (scoreInput) {
       scoreInput.value = String(nextVal);
-      const label = dir > 0 ? `+${amount}` : `−${amount}`;
-      const variant = dir > 0 ? 'float-pop--plus' : 'float-pop--minus';
+      const label = step > 0 ? `+${step}` : `−${Math.abs(step)}`;
+      const variant = step > 0 ? 'float-pop--plus' : 'float-pop--minus';
       spawnFloatPop(scoreInput.closest('.score-input-wrap'), label, variant, false);
     }
 
@@ -552,10 +536,10 @@
   }
 
   playersGridEl.addEventListener('click', (e) => {
-    const deltaBtn = e.target.closest('button[data-delta-dir]');
-    if (deltaBtn) {
-      const { playerId, rowKey, deltaDir } = deltaBtn.dataset;
-      applyDelta(playerId, rowKey, Number(deltaDir));
+    const stepBtn = e.target.closest('button[data-step]');
+    if (stepBtn) {
+      const { playerId, rowKey, step } = stepBtn.dataset;
+      applyStep(playerId, rowKey, Number(step));
       return;
     }
 
@@ -564,7 +548,7 @@
       const playerId = addStreetBtn.dataset.addStreet;
       const player = state.players.find((p) => p.id === playerId);
       if (!player) return;
-      player.streets.push({ score: 0, step: 1 });
+      player.streets.push({ score: 0 });
       renderPlayerCards();
       renderStandings();
       return;
@@ -609,30 +593,6 @@
   });
 
   playersGridEl.addEventListener('input', (e) => {
-    const deltaRange = e.target.closest('input[data-delta-range]');
-    if (deltaRange) {
-      const playerId = deltaRange.dataset.deltaRange;
-      const rowKey = deltaRange.dataset.rowKey;
-      const player = state.players.find((p) => p.id === playerId);
-      if (!player) return;
-      const entry = getRowEntry(player, rowKey);
-      if (!entry) return;
-
-      const prevVal = entry.step || 1;
-      const val = Math.min(10, Math.max(1, parseInt(deltaRange.value, 10) || 1));
-      entry.step = val;
-
-      const wrap = deltaRange.closest('.delta-slider-wrap');
-      if (wrap) {
-        wrap.style.setProperty('--pct', String((val - 1) / 9));
-        const thumb = wrap.querySelector('.delta-thumb');
-        if (thumb) thumb.textContent = String(val);
-        if (val !== prevVal) {
-          spawnFloatPop(wrap.querySelector('.delta-track'), String(val), 'float-pop--slider', true);
-        }
-      }
-      return;
-    }
 
     const scoreInput = e.target.closest('input[data-row-key]');
     if (scoreInput) {
